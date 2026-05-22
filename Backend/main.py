@@ -23,9 +23,12 @@ logs = []
 
 llm = LLMWrapper()
 
+
 class ChatRequest(BaseModel):
     session_id: str
     message: str
+    provider: str = "openai"
+
 
 class LogRequest(BaseModel):
     request_id: str
@@ -42,11 +45,13 @@ class LogRequest(BaseModel):
     output_preview: str | None = None
     error: str | None = None
 
+
 @app.get("/")
 def home():
     return {
         "status": "running"
     }
+
 
 @app.post("/chat")
 def chat(req: ChatRequest):
@@ -61,12 +66,25 @@ def chat(req: ChatRequest):
             "content": req.message
         })
 
+        chat_storage.append({
+            "session_id": req.session_id,
+            "role": "user",
+            "content": req.message
+        })
+
         assistant_message = llm.generate_response(
             session_id=req.session_id,
-            messages=conversations[req.session_id]
+            messages=conversations[req.session_id],
+            provider=req.provider
         )
 
         conversations[req.session_id].append({
+            "role": "assistant",
+            "content": assistant_message
+        })
+
+        chat_storage.append({
+            "session_id": req.session_id,
             "role": "assistant",
             "content": assistant_message
         })
@@ -84,22 +102,31 @@ def chat(req: ChatRequest):
             detail="AI service temporarily unavailable"
         )
 
+
 @app.post("/ingest")
 def ingest_logs(log: LogRequest):
 
     logs.append(log.dict())
 
+    inference_logs.append(log.dict())
+
+    extracted_metadata = {
+        "request_id": log.request_id,
+        "session_id": log.session_id,
+        "provider": log.provider,
+        "model": log.model,
+        "status": log.status,
+        "timestamp": log.timestamp,
+        "latency_ms": log.latency_ms
+    }
+
+    metadata_storage.append(extracted_metadata)
+
     return {
         "status": "received"
     }
 
-@app.get("/logs")
-def get_logs():
-    return logs
 
-@app.get("/conversations")
-def get_conversations():
-    return conversations
 @app.get("/logs")
 def get_logs():
     return logs

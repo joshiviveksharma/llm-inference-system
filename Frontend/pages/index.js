@@ -4,6 +4,7 @@ export default function Home() {
 
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
+  const [provider, setProvider] = useState("openai");
 
   const sendMessage = async () => {
 
@@ -25,7 +26,8 @@ export default function Home() {
         },
         body: JSON.stringify({
           session_id: "demo-session",
-          message
+          message,
+          provider
         })
       });
 
@@ -59,6 +61,18 @@ export default function Home() {
     <div style={{ padding: 40 }}>
 
       <h1>LLM Chatbot</h1>
+
+      <select
+        value={provider}
+        onChange={(e) => setProvider(e.target.value)}
+        style={{
+          padding: 10,
+          marginBottom: 20
+        }}
+      >
+        <option value="openai">OpenAI</option>
+        <option value="gemini">Gemini</option>
+      </select>
 
       <div
         style={{

@@ -1,13 +1,10 @@
-from openai import OpenAI
 from datetime import datetime
 import uuid
 import time
 import requests
-import os
 
-client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY")
-)
+from providers.openai_provider import generate as openai_generate
+from providers.gemini_provider import generate as gemini_generate
 
 INGESTION_URL = "http://backend:8000/ingest"
 
@@ -18,31 +15,30 @@ class LLMWrapper:
         self,
         session_id,
         messages,
-        model="gpt-3.5-turbo"
+        provider="openai"
     ):
 
         start_time = time.time()
 
         try:
 
-            response = client.chat.completions.create(
-                model=model,
-                messages=messages
-            )
+            if provider == "openai":
+                assistant_message = openai_generate(messages)
+
+            elif provider == "gemini":
+                assistant_message = gemini_generate(messages)
+
+            else:
+                assistant_message = "Unsupported provider"
 
             latency_ms = int((time.time() - start_time) * 1000)
-
-            assistant_message = response.choices[0].message.content
 
             log = {
                 "request_id": str(uuid.uuid4()),
                 "session_id": session_id,
-                "provider": "openai",
-                "model": model,
+                "provider": provider,
+                "model": "dynamic-provider",
                 "latency_ms": latency_ms,
-                "prompt_tokens": response.usage.prompt_tokens,
-                "completion_tokens": response.usage.completion_tokens,
-                "total_tokens": response.usage.total_tokens,
                 "status": "success",
                 "timestamp": datetime.utcnow().isoformat(),
                 "input_preview": messages[-1]["content"][:100],
@@ -61,8 +57,7 @@ class LLMWrapper:
             log = {
                 "request_id": str(uuid.uuid4()),
                 "session_id": session_id,
-                "provider": "openai",
-                "model": model,
+                "provider": provider,
                 "status": "error",
                 "error": str(e),
                 "timestamp": datetime.utcnow().isoformat()
