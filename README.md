@@ -176,3 +176,20 @@ Errors are captured and logged through the SDK wrapper.
 # Author
 
 Vivek Sharma
+
+## Demo Screenshots
+
+### Chatbot UI
+![Chatbot](screenshots/chatbot.jpeg)
+
+### Logs API
+![Logs](screenshots/logs.png)
+
+### Metadata API
+![Metadata](screenshots/metadata.png)
+
+### Chat Storage API
+![Storage](screenshots/chat-storage.png)
+
+### Docker Running
+![Docker](screenshots/Docker-running.png)
