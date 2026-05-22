@@ -1,3 +1,4 @@
+from database import chat_storage, inference_logs, metadata_storage
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -99,3 +100,21 @@ def get_logs():
 @app.get("/conversations")
 def get_conversations():
     return conversations
+@app.get("/logs")
+def get_logs():
+    return logs
+
+
+@app.get("/conversations")
+def get_conversations():
+    return conversations
+
+
+@app.get("/metadata")
+def get_metadata():
+    return metadata_storage
+
+
+@app.get("/chat-storage")
+def get_chat_storage():
+    return chat_storage
